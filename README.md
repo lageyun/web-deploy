@@ -17,8 +17,8 @@
 | 适用的 AI 工具 | Claude Code、Codex、WorkBuddy 等能执行命令、能安装技能的 AI 编程工具（WorkBuddy 的技能市场里叫“WEB Deploy”） |
 | 技能包 | https://skills.lageyun.com/skill.zip |
 | 能部署什么 | 能通过网址访问的项目：网站、Web 应用、后端接口服务 |
-| 技术栈 | Node.js（Next.js、Vite、Express 等）、Python、Java（Spring Boot、WAR + Tomcat），以及其他能用 Dockerfile 构建的项目 |
-| 数据库 | SQLite、MySQL 8.0 / 8.4、PostgreSQL 16 / 17 |
+| 技术栈 | Node.js（Next.js、Vite、Express 等）、Python、Java（Spring Boot、WAR + Tomcat）、Go、Rust，以及其他能用 Dockerfile 构建的项目 |
+| 数据库 | SQLite、MySQL 8.4、PostgreSQL 17 |
 | 你要准备的 | Node.js 22 或更高版本，一个部署密钥（在平台注册后生成） |
 | 不需要的 | Docker、服务器、SSH、域名、证书 |
 | 部署结果 | 每个项目一个 HTTPS 二级域名，部署后不变 |
@@ -59,7 +59,7 @@ Agent Skill 是给 AI 编程工具看的说明书：一个目录，里面有一�
 | [`references/troubleshooting.md`](skills/code-agent-deploy/references/troubleshooting.md) | 部署失败时怎么排查：证据在哪、常见现象和原因、套餐限制类的错误 |
 | [`references/operations.md`](skills/code-agent-deploy/references/operations.md) | 上线之后的操作：状态、日志、运行参数、休眠、公开访问、恢复数据、删除、回滚 |
 | [`references/base-images.md`](skills/code-agent-deploy/references/base-images.md) | 基础镜像和依赖下载的约定 |
-| [`references/stacks.md`](skills/code-agent-deploy/references/stacks.md) | Java、Python 和数据库服务的写法 |
+| [`references/stacks.md`](skills/code-agent-deploy/references/stacks.md) | Java、Python、Go、Rust 和数据库服务的写法 |
 | [`references/personal-configuration.md`](skills/code-agent-deploy/references/personal-configuration.md) | 运行参数的处理规则 |
 | [`references/example-nextjs-sqlite/`](skills/code-agent-deploy/references/example-nextjs-sqlite/) | 通过验收的 Next.js + SQLite 示例项目 |
 
@@ -134,7 +134,9 @@ cp -r web-deploy/skills/code-agent-deploy ~/.claude/skills/
 - **Node.js**：Next.js、Vite、Express 等，仓库里带一个通过验收的 [Next.js + SQLite 示例项目](skills/code-agent-deploy/references/example-nextjs-sqlite/)。
 - **Python**：gunicorn、uvicorn 启动的 Web 服务。
 - **Java**：Spring Boot，或 WAR + Tomcat。
-- **数据库**：默认 SQLite；MySQL 8.0 / 8.4 和 PostgreSQL 16 / 17 由平台提供，能不能用取决于套餐。
+- **Go**：net/http、Gin、Echo、Fiber 等写的 HTTP 服务，在平台上编译，运行镜像里只有二进制。
+- **Rust**：axum、actix-web 等写的 HTTP 服务，在平台上编译，依赖从国内镜像下载并在构建之间缓存。
+- **数据库**：默认 SQLite；MySQL 8.4 和 PostgreSQL 17 由平台提供，能不能用取决于套餐。
 - **数据**：数据库和上传目录持久保存，部署和回滚都不会重置；可以在每次部署前自动备份数据库。
 - 其他能用 Dockerfile 构建成 linux/amd64 镜像、通过 HTTP 提供服务的项目。
 

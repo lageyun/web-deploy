@@ -17,8 +17,8 @@ This repository is an **Agent Skill** named `code-agent-deploy`. With it install
 | Works with | Claude Code, Codex, WorkBuddy and other AI coding agents that can run commands and install skills (in WorkBuddy's skill market it is "WEB Deploy") |
 | Skill package | https://skills.lageyun.com/skill.zip |
 | What it deploys | Anything reached through a URL: websites, web applications, backend API services |
-| Stacks | Node.js (Next.js, Vite, Express and others), Python, Java (Spring Boot, WAR on Tomcat), and any other project a Dockerfile can build |
-| Databases | SQLite, MySQL 8.0 / 8.4, PostgreSQL 16 / 17 |
+| Stacks | Node.js (Next.js, Vite, Express and others), Python, Java (Spring Boot, WAR on Tomcat), Go, Rust, and any other project a Dockerfile can build |
+| Databases | SQLite, MySQL 8.4, PostgreSQL 17 |
 | What you need | Node.js 22 or later, and a deploy key (created after signing up on the platform) |
 | What you do not need | Docker, a server, SSH, a domain, a certificate |
 | What you get | An HTTPS subdomain per project that does not change between deployments |
@@ -59,7 +59,7 @@ An Agent Skill is a set of instructions for an AI coding agent: a directory with
 | [`references/troubleshooting.md`](skills/code-agent-deploy/references/troubleshooting.md) | What to do when a deployment fails: where the evidence is, usual symptoms and causes, errors about the plan |
 | [`references/operations.md`](skills/code-agent-deploy/references/operations.md) | After going live: status, logs, runtime parameters, sleep, public access, restoring data, deleting, rolling back |
 | [`references/base-images.md`](skills/code-agent-deploy/references/base-images.md) | Conventions for base images and dependency downloads |
-| [`references/stacks.md`](skills/code-agent-deploy/references/stacks.md) | How Java, Python and the database services are set up |
+| [`references/stacks.md`](skills/code-agent-deploy/references/stacks.md) | How Java, Python, Go, Rust and the database services are set up |
 | [`references/personal-configuration.md`](skills/code-agent-deploy/references/personal-configuration.md) | The rules for runtime parameters |
 | [`references/example-nextjs-sqlite/`](skills/code-agent-deploy/references/example-nextjs-sqlite/) | A Next.js + SQLite example project that has passed acceptance |
 
@@ -134,7 +134,9 @@ Then start a new session in your AI coding agent and tell it, in the project dir
 - **Node.js**: Next.js, Vite, Express and others. The repository includes a [Next.js + SQLite example project](skills/code-agent-deploy/references/example-nextjs-sqlite/) that has passed acceptance on the platform.
 - **Python**: web services started with gunicorn or uvicorn.
 - **Java**: Spring Boot, or a WAR on Tomcat.
-- **Databases**: SQLite by default; MySQL 8.0 / 8.4 and PostgreSQL 16 / 17 are provided by the platform, depending on your plan.
+- **Go**: HTTP services written with net/http, Gin, Echo, Fiber and others, compiled on the platform; the runtime image holds only the binary.
+- **Rust**: HTTP services written with axum, actix-web and others, compiled on the platform; crates come from a mirror in mainland China and are cached between builds.
+- **Databases**: SQLite by default; MySQL 8.4 and PostgreSQL 17 are provided by the platform, depending on your plan.
 - **Data**: the database and the upload directories are persistent, and neither a deployment nor a rollback resets them. The database can be backed up automatically before every deployment.
 - Any other project a Dockerfile can build into a linux/amd64 image that serves HTTP.
 
