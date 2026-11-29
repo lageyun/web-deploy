@@ -1,4 +1,4 @@
-# Stack conventions: Java, Python, Go, Rust and the database service
+# Stack conventions: static sites, Java, Python, Go, Rust and the database service
 
 For Node.js projects see the [example project](example-nextjs-sqlite/). Other stacks are made ready as described here; the general requirements (listen on `0.0.0.0:$PORT`, a health check endpoint, a read-only root filesystem, `USER 10001`, declared storage) do not change. Base image names and the runtime constraints are in [base images](base-images.md).
 
@@ -145,3 +145,82 @@ CMD ["/app/server"]
 - rust-1.100 is the full Debian 12 image: gcc, pkg-config and libssl-dev are there, so `openssl-sys`, `rusqlite` with `bundled` and other crates that compile C build as they are. A binary that links OpenSSL needs `libssl3` installed in the debian-12 runtime stage (switch the apt source first, see base images); one that calls HTTPS addresses needs the CA certificates, copied from the build stage as for Go. rustls (for example reqwest's `rustls-tls`) avoids the OpenSSL part.
 - A release build of a large project takes minutes and a good deal of memory; when the build hits its time limit, tell the user rather than lowering the optimisation level on your own.
 - Listen on `0.0.0.0` and the port from `PORT`; read the database from `DATABASE_URL` (sqlx, diesel and sea-orm all take a URL), and a SQLite file path from a variable whose local default is the path used before.
+
+## Static sites (plain HTML, or a frontend built with Vite, React, Vue and the like)
+
+A site that is only files (HTML, CSS, JavaScript, images) with no server code of its own is served by nginx. The project gets an `nginx.conf` that replaces the image's own: the one in the image runs as root, writes under `/var/cache/nginx` and listens on 80, none of which works here.
+
+~~~nginx
+worker_processes 1;
+pid /tmp/nginx.pid;
+error_log /dev/stderr warn;
+
+events {
+    worker_connections 1024;
+}
+
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+    access_log /dev/stdout;
+    sendfile on;
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+    client_body_temp_path /tmp/client_temp;
+    proxy_temp_path /tmp/proxy_temp;
+    fastcgi_temp_path /tmp/fastcgi_temp;
+    uwsgi_temp_path /tmp/uwsgi_temp;
+    scgi_temp_path /tmp/scgi_temp;
+
+    server {
+        listen 8080;
+        root /usr/share/nginx/html;
+
+        location = /healthz {
+            access_log off;
+            default_type text/plain;
+            return 200 "ok\n";
+        }
+
+        location / {
+            try_files $uri $uri.html $uri/ =404;
+        }
+    }
+}
+~~~
+
+Plain HTML, the files copied as they are:
+
+~~~dockerfile
+FROM nginx-1.30
+COPY nginx.conf /etc/nginx/nginx.conf
+COPY site/ /usr/share/nginx/html/
+USER 10001
+ENTRYPOINT []
+CMD ["nginx", "-g", "daemon off;"]
+~~~
+
+A frontend that has a build step: build with `node-base` (the npm registry as in base images), copy only the output:
+
+~~~dockerfile
+FROM node-base AS build
+WORKDIR /src
+COPY package*.json .npmrc ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM nginx-1.30
+COPY nginx.conf /etc/nginx/nginx.conf
+COPY --from=build /src/dist/ /usr/share/nginx/html/
+USER 10001
+ENTRYPOINT []
+CMD ["nginx", "-g", "daemon off;"]
+~~~
+
+- `ENTRYPOINT []` skips the image's start scripts, which try to rewrite files under `/etc/nginx` (read-only at run time). Temporary files and the pid file go to `/tmp`, which is writable; the site needs no declared storage.
+- The output directory is whatever the build writes: `dist` for Vite, `build` for Create React App, `out` for a Next.js `output: 'export'`. Copy that directory, not the project.
+- A single-page application with client-side routes (React Router, Vue Router in history mode) has to answer every path with index.html: `try_files $uri $uri/ /index.html;`. A site of separate pages keeps `$uri.html` so that `/about` finds about.html, and answers 404 for what is not there.
+- Files with a hash in their name (Vite's `assets/`) can be cached for long: add `location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable"; }`. Leave index.html without it, or a new deployment is not seen.
+- Addresses of backend APIs that the browser calls are build-time values (Vite reads `VITE_*`): declare them in buildEnv with `ARG` / `ENV` in the build stage; changing one needs a new deployment. Never put a secret into a static site: everything in it is public.
+- In the manifest: containerPort 8080, healthcheckPath `/healthz`, and memory 128m is plenty.

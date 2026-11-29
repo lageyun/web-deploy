@@ -17,7 +17,7 @@
 | 适用的 AI 工具 | Claude Code、Codex、WorkBuddy 等能执行命令、能安装技能的 AI 编程工具（WorkBuddy 的技能市场里叫“WEB Deploy”） |
 | 技能包 | https://skills.lageyun.com/skill.zip |
 | 能部署什么 | 能通过网址访问的项目：网站、Web 应用、后端接口服务 |
-| 技术栈 | Node.js（Next.js、Vite、Express 等）、Python、Java（Spring Boot、WAR + Tomcat）、Go、Rust，以及其他能用 Dockerfile 构建的项目 |
+| 技术栈 | 静态网站（HTML，Vite、Vue、React 构建的前端）、Node.js（Next.js、Express 等）、Python、Java（Spring Boot、WAR + Tomcat）、Go、Rust，以及其他能用 Dockerfile 构建的项目 |
 | 数据库 | SQLite、MySQL 8.4、PostgreSQL 17 |
 | 你要准备的 | Node.js 22 或更高版本，一个部署密钥（在平台注册后生成） |
 | 不需要的 | Docker、服务器、SSH、域名、证书 |
@@ -59,7 +59,7 @@ Agent Skill 是给 AI 编程工具看的说明书：一个目录，里面有一�
 | [`references/troubleshooting.md`](skills/code-agent-deploy/references/troubleshooting.md) | 部署失败时怎么排查：证据在哪、常见现象和原因、套餐限制类的错误 |
 | [`references/operations.md`](skills/code-agent-deploy/references/operations.md) | 上线之后的操作：状态、日志、运行参数、休眠、公开访问、恢复数据、删除、回滚 |
 | [`references/base-images.md`](skills/code-agent-deploy/references/base-images.md) | 基础镜像和依赖下载的约定 |
-| [`references/stacks.md`](skills/code-agent-deploy/references/stacks.md) | Java、Python、Go、Rust 和数据库服务的写法 |
+| [`references/stacks.md`](skills/code-agent-deploy/references/stacks.md) | 静态网站、Java、Python、Go、Rust 和数据库服务的写法 |
 | [`references/personal-configuration.md`](skills/code-agent-deploy/references/personal-configuration.md) | 运行参数的处理规则 |
 | [`references/example-nextjs-sqlite/`](skills/code-agent-deploy/references/example-nextjs-sqlite/) | 通过验收的 Next.js + SQLite 示例项目 |
 
@@ -131,6 +131,7 @@ cp -r web-deploy/skills/code-agent-deploy ~/.claude/skills/
 
 ## 支持的项目
 
+- **静态网站**：手写的 HTML 页面，或 Vite、Vue、React 构建出来的前端，用 nginx 提供访问，单页应用的路由回退和资源缓存都配好。
 - **Node.js**：Next.js、Vite、Express 等，仓库里带一个通过验收的 [Next.js + SQLite 示例项目](skills/code-agent-deploy/references/example-nextjs-sqlite/)。
 - **Python**：gunicorn、uvicorn 启动的 Web 服务。
 - **Java**：Spring Boot，或 WAR + Tomcat。
