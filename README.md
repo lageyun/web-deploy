@@ -126,6 +126,7 @@ cp -r web-deploy/skills/code-agent-deploy ~/.claude/skills/
 | 看看运行参数，改完让它生效 | `appcli config get` / `appcli config apply` |
 | 回滚到上一个版本 | `appcli rollback --to <部署 ID>` |
 | 把数据恢复到上次部署之前 | `appcli backups` / `appcli restore` |
+| 让这个项目一直在线，不要休眠 | `appcli tier always-on`（用套餐的常驻名额） |
 | 这个项目不用了，停用它 | `appcli delete --confirm <项目 ID>` |
 | 打开后台 | `appcli console` |
 

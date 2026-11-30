@@ -2,7 +2,7 @@
 
 Commands are run in the project's root directory and read applicationId from deploy.manifest.json. Their full syntax and output are in section 5 of the [appcli reference](appcli-reference.md); the project's states are in its section 3.
 
-Contents: everyday commands · a project that is asleep · runtime parameters · public access and the domain's prefix · restoring data · deleting a project · rolling back
+Contents: everyday commands · a project that is asleep · always-on and light projects · runtime parameters · public access and the domain's prefix · restoring data · deleting a project · rolling back
 
 ## Everyday commands
 
@@ -18,6 +18,7 @@ appcli console                  # a one-time sign-in link that opens the console
 appcli wake --wait --json       # wakes a sleeping project
 appcli restart --wait --json    # restarts the live version as it is, for an application that hangs
 appcli plan --json              # the plan, its limits, what is used, and the projects that take its places
+appcli tier --json              # whether this project holds an always-on or a light place
 ~~~
 
 Redact logs before showing them (SKILL.md, rule 5).
@@ -26,8 +27,8 @@ Redact logs before showing them (SKILL.md, rule 5).
 
 When `status` in `appcli status` is `sleeping`, the platform has stopped the project. Its data, its address and its earlier versions are all kept, and it still takes one of the plan's places. `sleepReason` says why:
 
-- `idle`: nobody visited it for days in a row (the plan's `sleepAfterDays`). The platform wakes it when someone opens the address; that first visit takes ten seconds or so. `appcli wake --wait --json` wakes it too. When the user asks why the site "does not open" or "says it is starting", look for this state first.
-- `plan`: the plan has no room for it (the plan ran out and the user is back on the free plan, there are too many projects, or it uses a database service the plan does not include). `appcli wake` then returns `PLAN_LIMIT_EXCEEDED` and the address shows a "paused" page. Once the user renews or upgrades, the platform wakes it by itself; nothing needs to be deployed again.
+- `idle`: it is a light project and nobody visited it for a while (`limits.light.idleSleepMinutes` in `appcli plan`), or its server ran short of memory while nobody used it. The platform wakes it when someone opens the address; that first visit takes ten seconds or so. `appcli wake --wait --json` wakes it too. When the user asks why the site "does not open" or "says it is starting", look for this state first. An always-on project never sleeps for this (below).
+- `plan`: the plan has no room for it (the plan ran out and the user is back on the free plan, there are more projects of its kind than places, or it uses a database service the plan does not include). `appcli wake` then returns `PLAN_LIMIT_EXCEEDED` and the address shows a "paused" page. Once the user renews or upgrades, the platform wakes it by itself; nothing needs to be deployed again.
 
 `sleepNote` in `appcli status` says, for the project in hand, which of these it is and what brings it back; pass it on.
 
@@ -36,6 +37,28 @@ While a project is asleep:
 - Its status, logs and deployments can be read, and runtime parameters can be saved.
 - Restarting, rolling back, applying parameters and restoring data need it awake first.
 - When waking fails (the application does not come up) the project stays asleep: report the error code and the logs and suggest contacting the administrator.
+
+## Always-on and light projects
+
+Each project holds one of the plan's places, of one of two kinds (`tier` in `appcli status` and in `appcli plan`'s `projects`):
+
+- `always_on`: never sleeps, and gets the plan's memory and CPU for always-on projects.
+- `light`: gets less, and sleeps when nobody visits it for a while.
+
+The platform fills the always-on places first: a new project takes a free one, and when the plan gets more (another plan, places bought, the administrator) the light projects move up by themselves. What the user decides is which projects are always-on when there are more projects than always-on places:
+
+~~~bash
+appcli tier always-on --json                         # takes a free always-on place
+appcli tier always-on --swap <applicationId> --json  # trades places with that always-on project, which becomes light
+appcli tier light --json                             # gives its place to the light project that matters most
+appcli tier light --swap <applicationId> --json      # ... or to that light project
+~~~
+
+- appcli older than 0.1.9 does not have `tier` (`unknown command`): update appcli first (SKILL.md, step 0).
+- Run it in the directory of the project that changes; `--swap` names a project of the other kind (its ID is in `appcli plan`'s `projects`). Ask the user which one to trade with: it is their choice, and the other project changes too.
+- `PLAN_LIMIT_EXCEEDED` with `details.reason: "always_on"`: the always-on places are all held, by the projects in `details.alwaysOn`. The user picks one to swap with, buys another always-on place, or upgrades (`details.plansUrl`).
+- A project that changes kind while it runs is restarted once by the platform, to run with its new kind's memory and CPU (a few seconds to tens of seconds); a sleeping one that becomes always-on is woken. Tell the user before changing a project that serves visitors.
+- Places can be bought beside a paid plan on the console's Plans page (`/plans`). The AI cannot buy them: point the user there.
 
 ## Runtime parameters
 

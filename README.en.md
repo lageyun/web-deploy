@@ -126,6 +126,7 @@ Then start a new session in your AI coding agent and tell it, in the project dir
 | Show the runtime parameters, then apply my changes | `appcli config get` / `appcli config apply` |
 | Roll back to the previous version | `appcli rollback --to <deployment ID>` |
 | Restore the data from before the last deployment | `appcli backups` / `appcli restore` |
+| Keep this project running, never asleep | `appcli tier always-on` (takes one of the plan's always-on places) |
 | I no longer need this project, deactivate it | `appcli delete --confirm <project ID>` |
 | Open the console | `appcli console` |
 
