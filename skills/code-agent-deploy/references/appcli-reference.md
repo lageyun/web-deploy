@@ -21,13 +21,13 @@ The AI deploys, queries and manages through appcli. It does not call the platfor
 
 | Where | What |
 |---|---|
-| `~/.appcli/config.json` | `{ "platformUrl": "https://<platform address>" }`, saved by `auth set-key`. Without this file appcli uses the platform address it carries (the platform it was downloaded from) |
+| `~/.appcli/config.json` | `{ "platformUrl": "https://<platform address>" }`, saved by `auth login` or `auth set-key`. Without this file appcli uses the platform address it carries (the platform it was downloaded from) |
 | `~/.appcli/credentials` (0600) | The deploy key |
 | `~/.appcli/announcements.json` | Which of the platform's announcements this computer has shown |
 | Environment variables | `APPCLI_PLATFORM_URL`, `APPCLI_DEPLOY_KEY`; they win over the files. `APPCLI_NO_ANNOUNCEMENTS=1` turns announcements off |
 | `.appcli/state.json` in the project | `{ "lastDeploymentId", "importDataConsent": { "applicationId", "granted" } }`; must be in .gitignore and .dockerignore |
 
-`appcli auth set-key` is run by the user in their own terminal and reads the key without showing it. The platform address is not written: appcli uses the one it carries; add `--platform <platform address>` only to use another platform. The AI never reads, prints or asks for the deploy key.
+`appcli auth login` lets this computer in from the browser: it opens the platform's authorization page (`--no-wait`: only that, printing `verificationUrl` and `userCode`), then waits up to `--wait-timeout` seconds (100 by default) for the user to approve, and saves the key the platform hands over. Run again while a request is open, it goes on waiting for that request; the request lasts 10 minutes. `--no-browser` only prints the link. `appcli auth set-key` is the manual way: run by the user in their own terminal, it reads a key from the console without showing it. The platform address is not written: appcli uses the one it carries; add `--platform <platform address>` only to use another platform. The AI never reads, prints or asks for the deploy key.
 
 ### 1.1 Updates
 
@@ -168,6 +168,7 @@ The stages (`phase`) in a deployment's output say how far it got: `build`, `expo
 
 ~~~text
 appcli version                                   appcli's and the platform's versions, features, what is out of date (updates)
+appcli auth login [--no-wait] [--no-browser] [--wait-timeout <s>] [--platform <url>]
 appcli auth set-key [--platform <url>] | status | clear
 appcli validate                                  checks the manifest (the rules of section 2.1)
 appcli deploy [--import-data] [--backup | --no-backup] [--wait] [--wait-timeout <seconds>]
@@ -285,7 +286,10 @@ The category decides what the AI does: see SKILL.md, section 6. The usual causes
 | Error code | category | Meaning |
 |---|---|---|
 | PLATFORM_UNREACHABLE | local_env | The platform address cannot be reached |
-| DEPLOY_KEY_MISSING | auth | No key configured; ask the user to run `appcli auth set-key` |
+| DEPLOY_KEY_MISSING | auth | No key configured; run `appcli auth login` (SKILL.md, "No key configured") |
+| AUTHORIZATION_PENDING | transient | `auth login`: the user has not approved yet; run it again to keep waiting |
+| AUTHORIZATION_DENIED | auth | `auth login`: the user turned the request down in the browser |
+| AUTHORIZATION_EXPIRED | auth | `auth login`: the request is over 10 minutes old, or already used; start a new one |
 | DEPLOY_KEY_INVALID | auth | The key is invalid or revoked |
 | DEPLOY_KEY_EXPIRED | auth | The key has expired; the user creates a new one on the console's Deploy keys page (`/keys`) (on a platform that is not open for registration the administrator does) |
 | PERMISSION_DENIED | auth | Not the project's owner |

@@ -19,7 +19,7 @@ This repository is an **Agent Skill** named `code-agent-deploy`. With it install
 | What it deploys | Anything reached through a URL: websites, web applications, backend API services |
 | Stacks | Static sites (plain HTML, or a frontend built with Vite, Vue, React), Node.js (Next.js, Express and others), Python, Java (Spring Boot, WAR on Tomcat), Go, Rust, and any other project a Dockerfile can build |
 | Databases | SQLite, MySQL 8.4, PostgreSQL 17 |
-| What you need | Node.js 22 or later, and a deploy key (created after signing up on the platform) |
+| What you need | Node.js 22 or later, and a mobile number (to sign up on the platform) |
 | What you do not need | Docker, a server, SSH, a domain, a certificate |
 | What you get | An HTTPS subdomain per project that does not change between deployments |
 | Platform | [skills.lageyun.com](https://skills.lageyun.com/) (console at console.lageyun.com), a hosted service built for networks in mainland China; the console is in Chinese |
@@ -27,16 +27,16 @@ This repository is an **Agent Skill** named `code-agent-deploy`. With it install
 
 ## Get started
 
-1. Open [skills.lageyun.com](https://skills.lageyun.com/), sign up and create a deploy key on the console's Deploy keys page. New accounts start on the free plan; its limits are on the platform's Plans page. Sign-up is by mobile number with an SMS code, and the console is in Chinese.
+1. Open [skills.lageyun.com](https://skills.lageyun.com/) and sign up. You can also skip this and sign up on the authorization page at the first deployment. New accounts start on the free plan; its limits are on the platform's Plans page. Sign-up is by mobile number with an SMS code, and the console is in Chinese.
 2. Open your AI coding agent in the project directory and send it this:
 
    ```text
    Install this agent skill https://skills.lageyun.com/skill.zip , then deploy the current project
    ```
 
-   Once the skill is in, the agent follows it: it installs the deploy tool `appcli`, then asks you to run `appcli auth set-key` in your own terminal and paste the key. After that it lists the changes it wants to make to the project for you to confirm. In WorkBuddy you can also install the skill from [its skill market](https://skillhub.cn/skills/org-5k9f212o/code-agent-deploy).
+   Once the skill is in, the agent follows it: it installs the deploy tool `appcli`, then opens the platform's authorization page in your browser: sign in, check the code and press 授权 (Authorize), and `appcli` receives a deploy key by itself, with nothing to copy or paste and no terminal to open. After that it lists the changes it wants to make to the project for you to confirm. In WorkBuddy you can also install the skill from [its skill market](https://skillhub.cn/skills/org-5k9f212o/code-agent-deploy).
 
-After sending it you do two things: **type the deploy key once** and **confirm the changes the agent proposes**. Installing the skill and the deploy tool, preparing the project, packing and deploying are done by the agent. With the skill installed, later deployments only take "deploy this project".
+After sending it you do two things: **approve once in the browser** and **confirm the changes the agent proposes**. Installing the skill and the deploy tool, preparing the project, packing and deploying are done by the agent. With the skill installed, later deployments only take "deploy this project".
 
 ## What you do not have to do
 
@@ -78,7 +78,7 @@ curl -fO https://skills.lageyun.com/skill.zip
 unzip -o skill.zip -d ~/.claude/skills/code-agent-deploy
 ```
 
-None of these needs `appcli` first: on the first deployment the agent installs it from the platform, as the skill tells it to, and then asks you for your deploy key.
+None of these needs `appcli` first: on the first deployment the agent installs it from the platform, as the skill tells it to, and then opens the authorization page for you to approve once.
 
 When `appcli` is already installed it can install the skill too. It is the same copy, and when the platform publishes a new release the agent updates it before the next deployment:
 
@@ -146,7 +146,7 @@ How each stack is set up is in the [stack conventions](skills/code-agent-deploy/
 
 ## Keys and data
 
-- The deploy key is stored only on your computer (`~/.appcli/credentials`). The skill forbids the agent to read, print or ask for it; you type it in your own terminal.
+- The deploy key is stored only on your computer (`~/.appcli/credentials`). Once you approve in the browser, the platform hands it to `appcli` directly, not through the conversation with the agent; the skill also forbids the agent to read, print or ask for it. The authorization page shows the code and the network the request came from: turn down a link someone else sent you.
 - `.env` files are never packed. Only the runtime parameters declared in the manifest are submitted, never a whole file.
 - Local data is not uploaded by default. Your local database and uploaded files are migrated only before the project's first successful deployment, and only when you explicitly agree.
 - Every deployment goes through the platform: the agent does not use SSH, connect to a server or drive a remote Docker.
@@ -155,7 +155,7 @@ How each stack is set up is in the [stack conventions](skills/code-agent-deploy/
 
 ### How do I get Claude Code or Codex to deploy my project?
 
-Sign up at [skills.lageyun.com](https://skills.lageyun.com/) and create a deploy key, then send the agent the sentence under "Get started" from your project directory. The agent installs this skill and `appcli`, prepares the project, deploys it and hands you the address.
+Sign up at [skills.lageyun.com](https://skills.lageyun.com/), then send the agent the sentence under "Get started" from your project directory, and approve once in the browser at the first deployment. The agent installs this skill and `appcli`, prepares the project, deploys it and hands you the address.
 
 ### Do I need Docker on my computer?
 
@@ -179,7 +179,7 @@ No. The database and the upload directories are persistent, and neither a deploy
 
 ### Can the agent see my deploy key or the values in `.env`?
 
-The skill forbids the agent to read, print or ask for the deploy key; you type it in your own terminal. `.env` files do not go into the source package. The agent reads only the names of the variables in them, and only the runtime parameters declared in the deployment manifest are submitted.
+No. The deploy key goes from the platform straight to `appcli` once you approve in the browser, not through the conversation; the skill also forbids the agent to read, print or ask for it. `.env` files do not go into the source package. The agent reads only the names of the variables in them, and only the runtime parameters declared in the deployment manifest are submitted.
 
 ### Is it free?
 

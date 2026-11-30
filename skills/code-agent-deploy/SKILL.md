@@ -9,7 +9,7 @@ description: Deploys a local web project to the LageSkills platform with appcli 
 
 When the user says "deploy this project", take it from the local project to an address that opens, without making the user deal with Docker, servers or networking. The user only has to:
 
-1. Set their deploy key once, in their own terminal (section 0).
+1. Let this computer in once, by approving it in the browser (section 0).
 2. Confirm once the diff that makes the project ready to deploy.
 3. On the first deployment, confirm which local file the runtime parameters are read from (when there are any).
 4. On the first deployment, decide whether to migrate local data (asked only when local data is found; the default is no).
@@ -33,7 +33,7 @@ This file is the workflow. The details are in the files below; read one when its
 ## Rules that are never broken
 
 1. Every deployment goes through the deployment platform, by running appcli. No SSH, no SCP, no direct connection to a server, no remote Docker.
-2. Never read, print or ask for the deploy key. The user sets it themselves, in their own terminal (section 0).
+2. Never read, print or ask for the deploy key. appcli receives it from the platform when the user approves this computer in the browser (section 0).
 3. Never put .env files, keys, tokens, database passwords, local databases or uploaded files into the image.
 4. An upload that succeeded, or a task that is queued or running, is not a successful deployment. Wait for succeeded or failed.
 5. Redact before showing logs: Authorization, Cookie, password, token, secret, private keys, passwords inside connection strings, and strings that start with `dpk_`.
@@ -76,12 +76,16 @@ npm install -g https://console.lageyun.com/downloads/appcli
 - A failed update does not block the deployment: tell the user why it failed and go on with what is installed.
 - The output has no `updates`, or one of the two is absent: that check is not available; skip it.
 
-**No key configured** (`DEPLOY_KEY_MISSING`).
+**No key configured** (`DEPLOY_KEY_MISSING`). The user lets this computer in from a browser; appcli receives the key itself. The user needs no key, no terminal, and no account beforehand (signing in there registers them).
 
-- Ask the user to run `! appcli auth set-key` in their own terminal and paste their key; continue when they have.
-- Do not add `--platform`: appcli is downloaded from the platform and carries that platform's address (`platformUrl` in `appcli auth status`).
-- Only when `platformUrl` is null, or the user explicitly wants another platform, is an address needed. Use the one the user gives, as `! appcli auth set-key --platform <platform address>`. Never guess it.
-- A user who has no key yet opens the platform address, signs in and creates one on the console's Deploy keys page (`/keys`). On a platform that is not open for registration an administrator issues it.
+1. Run `appcli auth login --no-wait --json`. It opens the authorization page in the browser and prints `verificationUrl` and `userCode`.
+2. Tell the user, in one short message: a page has opened in the browser (`browserOpened` false: open this link, `verificationUrl`); sign in with their phone number, check that the code shown is `userCode`, and press 授权. Nothing else.
+3. Run `appcli auth login --json`. It waits up to 100 seconds for the approval and saves the key. `AUTHORIZATION_PENDING`: not approved yet; run it again (it goes on waiting for the same request), and after a few rounds ask the user whether the page worked. Whenever an output has `newRequest: true` (`error.details` for an error), the earlier request had expired: give the user the new `verificationUrl` and `userCode`. `AUTHORIZATION_DENIED`: the user turned it down; stop and ask. `AUTHORIZATION_EXPIRED`: the request is over 10 minutes old; start again from step 1, once.
+4. When it says `"status": "authorized"`, continue where you were.
+
+- Do not add `--platform`: appcli is downloaded from the platform and carries that platform's address (`platformUrl` in `appcli auth status`). Only when `platformUrl` is null, or the user explicitly wants another platform, is an address needed: use the one the user gives, as `--platform <platform address>`. Never guess it.
+- `auth login` is not a command this appcli knows, or the platform's capabilities have no `device_login`: ask the user to run `! appcli auth set-key` in their own terminal and paste a key they create on the console's Deploy keys page (`/keys`); continue when they have.
+- Never ask for the key in the conversation, and never read or print it.
 
 **The platform cannot be reached** (`PLATFORM_UNREACHABLE`). Ask the user to check the platform address and the network they are on, and stop.
 

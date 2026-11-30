@@ -19,7 +19,7 @@
 | 能部署什么 | 能通过网址访问的项目：网站、Web 应用、后端接口服务 |
 | 技术栈 | 静态网站（HTML，Vite、Vue、React 构建的前端）、Node.js（Next.js、Express 等）、Python、Java（Spring Boot、WAR + Tomcat）、Go、Rust，以及其他能用 Dockerfile 构建的项目 |
 | 数据库 | SQLite、MySQL 8.4、PostgreSQL 17 |
-| 你要准备的 | Node.js 22 或更高版本，一个部署密钥（在平台注册后生成） |
+| 你要准备的 | Node.js 22 或更高版本，一个手机号（用来注册平台账号） |
 | 不需要的 | Docker、服务器、SSH、域名、证书 |
 | 部署结果 | 每个项目一个 HTTPS 二级域名，部署后不变 |
 | 平台 | [skills.lageyun.com](https://skills.lageyun.com/)（控制台 console.lageyun.com），托管服务，面向国内网络 |
@@ -27,16 +27,16 @@
 
 ## 两步开始
 
-1. 打开 [skills.lageyun.com](https://skills.lageyun.com/)，用手机号注册，在后台的“部署密钥”页面生成一个密钥。注册后默认是免费版，额度见平台的套餐页。
+1. 打开 [skills.lageyun.com](https://skills.lageyun.com/)，用手机号注册。注册后默认是免费版，额度见平台的套餐页。这一步也可以先跳过，第一次部署时在授权页注册也一样。
 2. 在项目目录里打开 AI 编程工具，把下面这句话发给它：
 
    ```text
-   安装这个 Agent 技能 https://skills.lageyun.com/skill.zip ，然后把当前项目部署上线
+   安装这个技能 https://skills.lageyun.com/skill.zip ，然后把当前项目部署上线
    ```
 
-   AI 装上技能后，按技能先装好部署工具 `appcli`，再请你在自己的终端里执行 `appcli auth set-key` 并粘贴密钥。之后它会把要对项目做的改动列给你确认。用 WorkBuddy 的话，也可以在[技能市场](https://skillhub.cn/skills/org-5k9f212o/code-agent-deploy)一键安装技能。
+   AI 装上技能后，按技能先装好部署工具 `appcli`，再在浏览器里打开平台的授权页：你登录后核对授权码，点“授权”，`appcli` 就自己拿到了部署密钥，不用复制粘贴，也不用开终端。之后它会把要对项目做的改动列给你确认。用 WorkBuddy 的话，也可以在[技能市场](https://skillhub.cn/skills/org-5k9f212o/code-agent-deploy)一键安装技能。
 
-发出去之后你只需要做两件事：**输入一次部署密钥**，**确认 AI 提出的改动**。安装技能和部署工具、改造项目、打包、部署都由 AI 完成。技能装好以后，再部署只要说“把这个项目部署上线”。
+发出去之后你只需要做两件事：**在浏览器里点一次授权**，**确认 AI 提出的改动**。安装技能和部署工具、改造项目、打包、部署都由 AI 完成。技能装好以后，再部署只要说“把这个项目部署上线”。
 
 ## 你不用做的事
 
@@ -67,7 +67,7 @@ Agent Skill 是给 AI 编程工具看的说明书：一个目录，里面有一�
 
 ### 安装技能
 
-**让 AI 装**：对它说“安装这个 Agent 技能 https://skills.lageyun.com/skill.zip”。这是“两步开始”里那句话的前半句。
+**让 AI 装**：对它说“安装这个技能 https://skills.lageyun.com/skill.zip”。这是“两步开始”里那句话的前半句。
 
 **WorkBuddy**：也可以在技能市场搜索“WEB Deploy”安装，或者打开[它在技能市场的页面](https://skillhub.cn/skills/org-5k9f212o/code-agent-deploy)。
 
@@ -78,7 +78,7 @@ curl -fO https://skills.lageyun.com/skill.zip
 unzip -o skill.zip -d ~/.claude/skills/code-agent-deploy
 ```
 
-这几种方式都不用先装 `appcli`：第一次部署时，AI 按技能里写的从平台把它装上，再请你输入部署密钥。
+这几种方式都不用先装 `appcli`：第一次部署时，AI 按技能里写的从平台把它装上，再打开授权页请你点一次授权。
 
 已经装了 `appcli` 的话，也可以让它来装，装的是同一份，以后平台发布新版本时 AI 会在部署前先更新它：
 
@@ -146,7 +146,7 @@ cp -r web-deploy/skills/code-agent-deploy ~/.claude/skills/
 
 ## 密钥和数据怎么处理
 
-- 部署密钥只保存在你自己的电脑上（`~/.appcli/credentials`）。技能禁止 AI 读取、打印或索要它，要由你自己在终端里输入。
+- 部署密钥只保存在你自己的电脑上（`~/.appcli/credentials`）。你在浏览器里授权后，平台把它直接交给 `appcli`，不经过和 AI 的对话；技能也禁止 AI 读取、打印或索要它。授权页会显示授权码和发起请求的网络，别人发给你的授权链接请点“拒绝”。
 - `.env` 文件不会被打包；运行参数只提交清单里声明的那几个，不提交整个文件。
 - 本地数据默认不上传。只有在项目第一次部署成功之前、并且你明确同意时，才会迁移本地数据库和上传文件。
 - 所有部署都经过平台：AI 不 SSH，不直连服务器，不操作远程 Docker。
@@ -155,7 +155,7 @@ cp -r web-deploy/skills/code-agent-deploy ~/.claude/skills/
 
 ### 怎么让 Claude Code 或 Codex 把我的项目部署上线？
 
-在 [skills.lageyun.com](https://skills.lageyun.com/) 注册并生成部署密钥，然后在项目目录里把“两步开始”里的那句话发给 AI。AI 会装上这个技能和 `appcli`，改造项目，部署，最后把访问地址交给你。
+在 [skills.lageyun.com](https://skills.lageyun.com/) 用手机号注册，然后在项目目录里把“两步开始”里的那句话发给 AI，第一次部署时在浏览器里点一次授权。AI 会装上这个技能和 `appcli`，改造项目，部署，最后把访问地址交给你。
 
 ### 电脑上需要装 Docker 吗？
 
@@ -179,7 +179,7 @@ cp -r web-deploy/skills/code-agent-deploy ~/.claude/skills/
 
 ### AI 会看到我的部署密钥和 `.env` 里的值吗？
 
-技能禁止 AI 读取、打印或索要部署密钥，密钥由你自己在终端里输入。`.env` 文件不进源码包；AI 只读其中变量的名字，线上的运行参数只提交部署清单里声明的那几个。
+不会。部署密钥是你在浏览器里授权后由平台直接交给 `appcli` 的，不经过对话；技能也禁止 AI 读取、打印或索要它。`.env` 文件不进源码包；AI 只读其中变量的名字，线上的运行参数只提交部署清单里声明的那几个。
 
 ### 是免费的吗？
 
