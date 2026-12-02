@@ -87,7 +87,7 @@ npm install -g https://console.lageyun.com/downloads/appcli
 - `auth login` is not a command this appcli knows, or the platform's capabilities have no `device_login`: ask the user to run `! appcli auth set-key` in their own terminal and paste a key they create on the console's Deploy keys page (`/keys`); continue when they have.
 - Never ask for the key in the conversation, and never read or print it.
 
-**The platform cannot be reached** (`PLATFORM_UNREACHABLE`). Ask the user to check the platform address and the network they are on, and stop.
+**The platform cannot be reached** (`PLATFORM_UNREACHABLE`). appcli has already tried again by itself. When `retryable` is true, nothing was changed on the platform: run the same command once more. When it is false, the request may have been carried out: run `appcli status --json` (for a task, `appcli deployments --json`) and go on from what it shows instead of repeating the command. When the platform still cannot be reached, ask the user to check the platform address and the network they are on, and stop.
 
 **A feature is missing from the platform's capabilities.** Do not run the steps that need it, and say so in the result.
 
@@ -231,7 +231,7 @@ Failure: read [troubleshooting](references/troubleshooting.md), then act on `err
 |---|---|
 | build, app | Read the evidence, find the cause, change the project and deploy again. Counts towards the automatic redeployments |
 | transient | Do not change the project. `WAIT_TIMEOUT`: the task is still running, keep waiting (section 5) as many times as it takes. `DUPLICATE_DEPLOYMENT`: wait for the task in progress, never start a second one. The other codes: do what the code's entry says (appcli reference, section 7), and deploy again at most once |
-| auth, local_env, user_input | Stop and say what the user needs to do |
+| auth, local_env, user_input | Stop and say what the user needs to do. Except `PLATFORM_UNREACHABLE`: do what "The platform cannot be reached" above says (run it once more, or check the status first) |
 | server, platform | Do not change the project and do not retry over and over. Report the error code and message and suggest contacting the administrator |
 
 Errors about the plan (the plan's places are taken, the project is asleep, the builds of the day are used up and the like) come in several categories. Whatever the category, none of them is a problem of the project: do what troubleshooting says for that code.

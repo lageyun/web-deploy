@@ -194,7 +194,7 @@ appcli skill install [--project | --dir <dir>]   # --dir: into that very directo
 ~~~
 
 - Commands are run in the project's root directory and read applicationId from deploy.manifest.json.
-- `--help` (or `-h`) prints the usage and runs nothing, also when a command is named with it. An option appcli does not have, or a value it cannot use, is refused with `BAD_USAGE` rather than ignored.
+- `--help` (or `-h`) prints help and runs nothing, also when a command is named with it: alone, the list of all commands; after a command (or `appcli help <command>`), what that command does, its options and examples (appcli 0.1.12 and later). An option appcli does not have, or a value it cannot use, is refused with `BAD_USAGE` rather than ignored.
 - `deployment` and `cancel` without an ID use the last deployment made from this project (`.appcli/state.json`).
 - `--wait-timeout` is 1800 seconds by default. When the wait runs out the task is still going: `WAIT_TIMEOUT` is returned, and `appcli deployment <id> --wait` keeps waiting.
 - A command that creates a task and does not wait (or `appcli deployment <id>` asked about a task in progress) returns `"ok": false`, `"pending": true` and, in `next`, the command that waits for it. There is no `error`, and the exit code is 0: the task is neither done nor failed.
@@ -285,7 +285,7 @@ The category decides what the AI does: see SKILL.md, section 6. The usual causes
 
 | Error code | category | Meaning |
 |---|---|---|
-| PLATFORM_UNREACHABLE | local_env | The platform address cannot be reached |
+| PLATFORM_UNREACHABLE | local_env | The platform address cannot be reached, after appcli tried again by itself. `retryable` true (`details.requestSent` false): nothing was changed on the platform. `retryable` false: the request may have reached the platform |
 | DEPLOY_KEY_MISSING | auth | No key configured; run `appcli auth login` (SKILL.md, "No key configured") |
 | AUTHORIZATION_PENDING | transient | `auth login`: the user has not approved yet; run it again to keep waiting |
 | AUTHORIZATION_DENIED | auth | `auth login`: the user turned the request down in the browser |
