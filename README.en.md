@@ -4,7 +4,7 @@
 
 **Tell your AI one sentence and your local project goes live.**
 
-This repository is an **Agent Skill** named `code-agent-deploy`. With it installed, you say "deploy this project" to an AI coding agent such as Claude Code, Codex or WorkBuddy. The agent follows the skill to make the project ready to deploy, hands the source to the [LageSkills](https://skills.lageyun.com/) platform through the `appcli` command line, and gives you an HTTPS address when it is running. No Docker on your computer, no server to log in to, no deployment scripts to write.
+This repository is an **Agent Skill** named `code-agent-deploy`. With it installed, you say "deploy this project" to an AI coding agent such as Claude Code, Codex or WorkBuddy. The agent follows the skill to make the project ready to deploy, hands the source to the [LageSkills](https://skills.lageyun.com/) platform through the `lagecli` command line, and gives you an HTTPS address when it is running. No Docker on your computer, no server to log in to, no deployment scripts to write.
 
 [Platform](https://skills.lageyun.com/) · [Pricing](https://skills.lageyun.com/pricing) · [Tutorials](https://skills.lageyun.com/tutorials) · [Manual](https://skills.lageyun.com/guide) · [The skill: SKILL.md](skills/code-agent-deploy/SKILL.md) · [Feedback](https://github.com/lageyun/web-deploy/issues)
 
@@ -34,7 +34,7 @@ This repository is an **Agent Skill** named `code-agent-deploy`. With it install
    Install this agent skill https://skills.lageyun.com/skill.zip , then deploy the current project
    ```
 
-   Once the skill is in, the agent follows it: it installs the deploy tool `appcli`, then opens the platform's authorization page in your browser: sign in, check the code and press 授权 (Authorize), and `appcli` receives a deploy key by itself, with nothing to copy or paste and no terminal to open. After that it lists the changes it wants to make to the project for you to confirm. In WorkBuddy you can also install the skill from [its skill market](https://skillhub.cn/skills/org-5k9f212o/code-agent-deploy).
+   Once the skill is in, the agent follows it: it installs the deploy tool `lagecli`, then opens the platform's authorization page in your browser: sign in, check the code and press 授权 (Authorize), and `lagecli` receives a deploy key by itself, with nothing to copy or paste and no terminal to open. After that it lists the changes it wants to make to the project for you to confirm. In WorkBuddy you can also install the skill from [its skill market](https://skillhub.cn/skills/org-5k9f212o/code-agent-deploy).
 
 After sending it you do two things: **approve once in the browser** and **confirm the changes the agent proposes**. Installing the skill and the deploy tool, preparing the project, packing and deploying are done by the agent. With the skill installed, later deployments only take "deploy this project".
 
@@ -55,7 +55,7 @@ An Agent Skill is a set of instructions for an AI coding agent: a directory with
 | File | Contents |
 |---|---|
 | [`SKILL.md`](skills/code-agent-deploy/SKILL.md) | The agent's workflow, the rules it never breaks, and when to read which of the files below |
-| [`references/appcli-reference.md`](skills/code-agent-deploy/references/appcli-reference.md) | The appcli reference: commands, manifest fields, output and error codes |
+| [`references/lagecli-reference.md`](skills/code-agent-deploy/references/lagecli-reference.md) | The lagecli reference: commands, manifest fields, output and error codes |
 | [`references/troubleshooting.md`](skills/code-agent-deploy/references/troubleshooting.md) | What to do when a deployment fails: where the evidence is, usual symptoms and causes, errors about the plan |
 | [`references/operations.md`](skills/code-agent-deploy/references/operations.md) | After going live: status, logs, runtime parameters, sleep, public access, restoring data, deleting, rolling back |
 | [`references/base-images.md`](skills/code-agent-deploy/references/base-images.md) | Conventions for base images and dependency downloads |
@@ -63,7 +63,7 @@ An Agent Skill is a set of instructions for an AI coding agent: a directory with
 | [`references/personal-configuration.md`](skills/code-agent-deploy/references/personal-configuration.md) | The rules for runtime parameters |
 | [`references/example-nextjs-sqlite/`](skills/code-agent-deploy/references/example-nextjs-sqlite/) | A Next.js + SQLite example project that has passed acceptance |
 
-The skill is only the instructions; the deploying is done by the `appcli` command line. `appcli` and the platform itself are not part of this repository: `appcli` is installed from the platform, and the platform is a hosted service. The skill is public so that, before you hand a project to an agent, you can see the steps it will follow and what it is not allowed to do.
+The skill is only the instructions; the deploying is done by the `lagecli` command line. `lagecli` and the platform itself are not part of this repository: `lagecli` is installed from the platform, and the platform is a hosted service. The skill is public so that, before you hand a project to an agent, you can see the steps it will follow and what it is not allowed to do.
 
 ### Installing the skill
 
@@ -78,16 +78,16 @@ curl -fO https://skills.lageyun.com/skill.zip
 unzip -o skill.zip -d ~/.claude/skills/code-agent-deploy
 ```
 
-None of these needs `appcli` first: on the first deployment the agent installs it from the platform, as the skill tells it to, and then opens the authorization page for you to approve once.
+None of these needs `lagecli` first: on the first deployment the agent installs it from the platform, as the skill tells it to, and then opens the authorization page for you to approve once.
 
-When `appcli` is already installed it can install the skill too. It is the same copy, and when the platform publishes a new release the agent updates it before the next deployment:
+When `lagecli` is already installed it can install the skill too. It is the same copy, and when the platform publishes a new release the agent updates it before the next deployment:
 
 ```bash
-npm install -g https://console.lageyun.com/downloads/appcli
-appcli skill install     # into ~/.claude/skills/code-agent-deploy/; --project installs into this project's .claude/skills/
+npm install -g https://console.lageyun.com/downloads/lagecli
+lagecli skill install     # into ~/.claude/skills/code-agent-deploy/; --project installs into this project's .claude/skills/
 ```
 
-When the first command cannot download from the platform, use `npm install -g @lagecloud/appcli` instead: the same `appcli` is published on npm.
+When the first command cannot download from the platform, use `npm install -g @lagecloud/lagecli` instead: the same `lagecli` is published on npm.
 
 This repository can also be installed as a Claude Code plugin. Type in Claude Code:
 
@@ -112,7 +112,7 @@ Then start a new session in your AI coding agent and tell it, in the project dir
 
 1. The agent identifies the project: framework, start command, port, database, upload directories, runtime parameters.
 2. It makes the project ready to deploy (Dockerfile, `.dockerignore`, `deploy.manifest.json`, a health check endpoint and so on) and shows you the whole diff once.
-3. `appcli` packs the source and uploads it. `.env` files and `node_modules` never go into the package; local databases and uploaded files are excluded by the `.dockerignore` the agent writes.
+3. `lagecli` packs the source and uploads it. `.env` files and `node_modules` never go into the package; local databases and uploaded files are excluded by the `.dockerignore` the agent writes.
 4. The platform builds the image and runs it, stage by stage: build → export → download → verify → provision → load → backup → start → health → entry → done.
 5. On success the agent hands you the address. On failure it reads the error code and the logs, changes the project and tries again, at most 3 times on its own.
 
@@ -120,15 +120,15 @@ Then start a new session in your AI coding agent and tell it, in the project dir
 
 | Say to the agent | Command it runs |
 |---|---|
-| Deploy this project | `appcli deploy --wait` |
-| Show the deployment status | `appcli status` |
-| Show the recent logs | `appcli logs --tail 200` |
-| Show the runtime parameters, then apply my changes | `appcli config get` / `appcli config apply` |
-| Roll back to the previous version | `appcli rollback --to <deployment ID>` |
-| Restore the data from before the last deployment | `appcli backups` / `appcli restore` |
-| Keep this project running, never asleep | `appcli tier always-on` (takes one of the plan's always-on places) |
-| I no longer need this project, deactivate it | `appcli delete --confirm <project ID>` |
-| Open the console | `appcli console` |
+| Deploy this project | `lagecli deploy --wait` |
+| Show the deployment status | `lagecli status` |
+| Show the recent logs | `lagecli logs --tail 200` |
+| Show the runtime parameters, then apply my changes | `lagecli config get` / `lagecli config apply` |
+| Roll back to the previous version | `lagecli rollback --to <deployment ID>` |
+| Restore the data from before the last deployment | `lagecli backups` / `lagecli restore` |
+| Keep this project running, never asleep | `lagecli tier always-on` (takes one of the plan's always-on places) |
+| I no longer need this project, deactivate it | `lagecli delete --confirm <project ID>` |
+| Open the console | `lagecli console` |
 
 ## What can be deployed
 
@@ -146,7 +146,7 @@ How each stack is set up is in the [stack conventions](skills/code-agent-deploy/
 
 ## Keys and data
 
-- The deploy key is stored only on your computer (`~/.appcli/credentials`). Once you approve in the browser, the platform hands it to `appcli` directly, not through the conversation with the agent; the skill also forbids the agent to read, print or ask for it. The authorization page shows the code and the network the request came from: turn down a link someone else sent you.
+- The deploy key is stored only on your computer (`~/.lagecli/credentials`). Once you approve in the browser, the platform hands it to `lagecli` directly, not through the conversation with the agent; the skill also forbids the agent to read, print or ask for it. The authorization page shows the code and the network the request came from: turn down a link someone else sent you.
 - `.env` files are never packed. Only the runtime parameters declared in the manifest are submitted, never a whole file.
 - Local data is not uploaded by default. Your local database and uploaded files are migrated only before the project's first successful deployment, and only when you explicitly agree.
 - Every deployment goes through the platform: the agent does not use SSH, connect to a server or drive a remote Docker.
@@ -155,11 +155,11 @@ How each stack is set up is in the [stack conventions](skills/code-agent-deploy/
 
 ### How do I get Claude Code or Codex to deploy my project?
 
-Sign up at [skills.lageyun.com](https://skills.lageyun.com/), then send the agent the sentence under "Get started" from your project directory, and approve once in the browser at the first deployment. The agent installs this skill and `appcli`, prepares the project, deploys it and hands you the address.
+Sign up at [skills.lageyun.com](https://skills.lageyun.com/), then send the agent the sentence under "Get started" from your project directory, and approve once in the browser at the first deployment. The agent installs this skill and `lagecli`, prepares the project, deploys it and hands you the address.
 
 ### Do I need Docker on my computer?
 
-No. `appcli` only packs the source; the image is built on the platform's server. Your computer needs Node.js 22 or later and nothing else.
+No. `lagecli` only packs the source; the image is built on the platform's server. Your computer needs Node.js 22 or later and nothing else.
 
 ### Do I need my own server, domain or certificate?
 
@@ -179,7 +179,7 @@ No. The database and the upload directories are persistent, and neither a deploy
 
 ### Can the agent see my deploy key or the values in `.env`?
 
-No. The deploy key goes from the platform straight to `appcli` once you approve in the browser, not through the conversation; the skill also forbids the agent to read, print or ask for it. `.env` files do not go into the source package. The agent reads only the names of the variables in them, and only the runtime parameters declared in the deployment manifest are submitted.
+No. The deploy key goes from the platform straight to `lagecli` once you approve in the browser, not through the conversation; the skill also forbids the agent to read, print or ask for it. `.env` files do not go into the source package. The agent reads only the names of the variables in them, and only the runtime parameters declared in the deployment manifest are submitted.
 
 ### Is it free?
 
@@ -189,13 +189,17 @@ New accounts start on the free plan and can deploy straight away. The free plan'
 
 Yes, that is what the platform is built for. During the build, npm packages and binary dependencies are downloaded through mirrors in mainland China, and the skill tells the agent what to change when a dependency can only be fetched from abroad (Google fonts, for example).
 
-### How do the skill, `appcli` and the LageSkills platform fit together?
+### How do the skill, `lagecli` and the LageSkills platform fit together?
 
-The skill is the instructions the agent reads (this repository). `appcli` is the command line the agent runs to pack, upload and query. The platform builds the image, runs the project and assigns its address. The three are used together.
+The skill is the instructions the agent reads (this repository). `lagecli` is the command line the agent runs to pack, upload and query. The platform builds the image, runs the project and assigns its address. The three are used together.
 
 ### How do I update the skill?
 
-You do not have to. When the platform publishes a new `appcli` or a new release of the skill, the agent notices before the next deployment and updates first, in whichever agent and directory the skill is installed (every copy carries a `release.json` that says which release it is).
+You do not have to. When the platform publishes a new `lagecli` or a new release of the skill, the agent notices before the next deployment and updates first, in whichever agent and directory the skill is installed (every copy carries a `release.json` that says which release it is).
+
+### I have `appcli` installed. Do I need to do anything?
+
+No. `lagecli` is what `appcli` was: it was renamed in 0.2.0, so that it cannot be mistaken for another tool of the same name on your computer. Once the skill has updated, the agent installs `lagecli` by itself and carries on with the sign-in and the projects you already have, without asking you to approve the computer again; the `appcli` that is installed can stay.
 
 ## Feedback
 

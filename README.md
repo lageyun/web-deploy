@@ -4,7 +4,7 @@
 
 **跟你的 AI 说一句话，把本地项目部署上线。**
 
-这个仓库是一个 **Agent Skill（AI 技能）**，技能名 `code-agent-deploy`。装上它之后，在 Claude Code、Codex、WorkBuddy 这样的 AI 编程工具里说一句“把这个项目部署上线”，AI 就按技能里的流程把项目改造成可以部署的样子，调用命令行 `appcli` 把源码交给 [拉格Skills](https://skills.lageyun.com/) 平台构建和运行，完成后给你一个 HTTPS 访问地址。电脑上不用装 Docker，不用登录服务器，不用自己写部署脚本。
+这个仓库是一个 **Agent Skill（AI 技能）**，技能名 `code-agent-deploy`。装上它之后，在 Claude Code、Codex、WorkBuddy 这样的 AI 编程工具里说一句“把这个项目部署上线”，AI 就按技能里的流程把项目改造成可以部署的样子，调用命令行 `lagecli` 把源码交给 [拉格Skills](https://skills.lageyun.com/) 平台构建和运行，完成后给你一个 HTTPS 访问地址。电脑上不用装 Docker，不用登录服务器，不用自己写部署脚本。
 
 [平台首页](https://skills.lageyun.com/) · [价格与套餐](https://skills.lageyun.com/pricing) · [按技术栈的教程](https://skills.lageyun.com/tutorials) · [完整说明](https://skills.lageyun.com/guide) · [技能本体 SKILL.md](skills/code-agent-deploy/SKILL.md) · [反馈](https://github.com/lageyun/web-deploy/issues)
 
@@ -34,7 +34,7 @@
    安装这个技能 https://skills.lageyun.com/skill.zip ，然后把当前项目部署上线
    ```
 
-   AI 装上技能后，按技能先装好部署工具 `appcli`，再在浏览器里打开平台的授权页：你登录后核对授权码，点“授权”，`appcli` 就自己拿到了部署密钥，不用复制粘贴，也不用开终端。之后它会把要对项目做的改动列给你确认。用 WorkBuddy 的话，也可以在[技能市场](https://skillhub.cn/skills/org-5k9f212o/code-agent-deploy)一键安装技能。
+   AI 装上技能后，按技能先装好部署工具 `lagecli`，再在浏览器里打开平台的授权页：你登录后核对授权码，点“授权”，`lagecli` 就自己拿到了部署密钥，不用复制粘贴，也不用开终端。之后它会把要对项目做的改动列给你确认。用 WorkBuddy 的话，也可以在[技能市场](https://skillhub.cn/skills/org-5k9f212o/code-agent-deploy)一键安装技能。
 
 发出去之后你只需要做两件事：**在浏览器里点一次授权**，**确认 AI 提出的改动**。安装技能和部署工具、改造项目、打包、部署都由 AI 完成。技能装好以后，再部署只要说“把这个项目部署上线”。
 
@@ -55,7 +55,7 @@ Agent Skill 是给 AI 编程工具看的说明书：一个目录，里面有一�
 | 文件 | 内容 |
 |---|---|
 | [`SKILL.md`](skills/code-agent-deploy/SKILL.md) | AI 的部署流程和不可违反的约束，以及什么时候该读下面哪份文档 |
-| [`references/appcli-reference.md`](skills/code-agent-deploy/references/appcli-reference.md) | appcli 使用参考：命令、部署清单的字段、输出和错误码 |
+| [`references/lagecli-reference.md`](skills/code-agent-deploy/references/lagecli-reference.md) | lagecli 使用参考：命令、部署清单的字段、输出和错误码 |
 | [`references/troubleshooting.md`](skills/code-agent-deploy/references/troubleshooting.md) | 部署失败时怎么排查：证据在哪、常见现象和原因、套餐限制类的错误 |
 | [`references/operations.md`](skills/code-agent-deploy/references/operations.md) | 上线之后的操作：状态、日志、运行参数、休眠、公开访问、恢复数据、删除、回滚 |
 | [`references/base-images.md`](skills/code-agent-deploy/references/base-images.md) | 基础镜像和依赖下载的约定 |
@@ -63,7 +63,7 @@ Agent Skill 是给 AI 编程工具看的说明书：一个目录，里面有一�
 | [`references/personal-configuration.md`](skills/code-agent-deploy/references/personal-configuration.md) | 运行参数的处理规则 |
 | [`references/example-nextjs-sqlite/`](skills/code-agent-deploy/references/example-nextjs-sqlite/) | 通过验收的 Next.js + SQLite 示例项目 |
 
-技能只是说明书，真正执行部署的是命令行 `appcli`。`appcli` 和平台本身不在这个仓库里：`appcli` 从平台下载安装，平台是托管服务。把技能公开，是为了让你在把项目交给 AI 之前，能看清楚它会按什么流程做、哪些事不许做。
+技能只是说明书，真正执行部署的是命令行 `lagecli`。`lagecli` 和平台本身不在这个仓库里：`lagecli` 从平台下载安装，平台是托管服务。把技能公开，是为了让你在把项目交给 AI 之前，能看清楚它会按什么流程做、哪些事不许做。
 
 ### 安装技能
 
@@ -78,16 +78,16 @@ curl -fO https://skills.lageyun.com/skill.zip
 unzip -o skill.zip -d ~/.claude/skills/code-agent-deploy
 ```
 
-这几种方式都不用先装 `appcli`：第一次部署时，AI 按技能里写的从平台把它装上，再打开授权页请你点一次授权。
+这几种方式都不用先装 `lagecli`：第一次部署时，AI 按技能里写的从平台把它装上，再打开授权页请你点一次授权。
 
-已经装了 `appcli` 的话，也可以让它来装，装的是同一份，以后平台发布新版本时 AI 会在部署前先更新它：
+已经装了 `lagecli` 的话，也可以让它来装，装的是同一份，以后平台发布新版本时 AI 会在部署前先更新它：
 
 ```bash
-npm install -g https://console.lageyun.com/downloads/appcli
-appcli skill install     # 装到 ~/.claude/skills/code-agent-deploy/；加 --project 装到当前项目的 .claude/skills/
+npm install -g https://console.lageyun.com/downloads/lagecli
+lagecli skill install     # 装到 ~/.claude/skills/code-agent-deploy/；加 --project 装到当前项目的 .claude/skills/
 ```
 
-第一条命令从平台下不下来时，换成 `npm install -g @lagecloud/appcli`：npm 上发布的是同一个 `appcli`。
+第一条命令从平台下不下来时，换成 `npm install -g @lagecloud/lagecli`：npm 上发布的是同一个 `lagecli`。
 
 这个仓库本身也可以当 Claude Code 的插件装，在 Claude Code 里输入：
 
@@ -112,7 +112,7 @@ cp -r web-deploy/skills/code-agent-deploy ~/.claude/skills/
 
 1. AI 识别项目：框架、启动方式、端口、数据库、上传目录、运行参数。
 2. AI 做部署就绪改造（Dockerfile、`.dockerignore`、`deploy.manifest.json`、健康检查接口等），把完整的 diff 给你确认一次。
-3. `appcli` 打包源码上传。`.env` 文件和 `node_modules` 一律不进源码包；本地数据库和上传的文件由 AI 写进 `.dockerignore` 排除。
+3. `lagecli` 打包源码上传。`.env` 文件和 `node_modules` 一律不进源码包；本地数据库和上传的文件由 AI 写进 `.dockerignore` 排除。
 4. 平台构建镜像并运行，依次经过：构建 → 导出 → 下载 → 校验 → 开通 → 加载 → 备份 → 启动 → 健康 → 入口 → 完成。
 5. 成功后 AI 把访问地址交给你；失败时 AI 读错误码和日志，修改后重试，最多自动重试 3 次。
 
@@ -120,15 +120,15 @@ cp -r web-deploy/skills/code-agent-deploy ~/.claude/skills/
 
 | 对 AI 说 | 它执行的命令 |
 |---|---|
-| 把这个项目部署上线 | `appcli deploy --wait` |
-| 看看部署状态 | `appcli status` |
-| 看看最近的日志 | `appcli logs --tail 200` |
-| 看看运行参数，改完让它生效 | `appcli config get` / `appcli config apply` |
-| 回滚到上一个版本 | `appcli rollback --to <部署 ID>` |
-| 把数据恢复到上次部署之前 | `appcli backups` / `appcli restore` |
-| 让这个项目一直在线，不要休眠 | `appcli tier always-on`（用套餐的常驻名额） |
-| 这个项目不用了，停用它 | `appcli delete --confirm <项目 ID>` |
-| 打开后台 | `appcli console` |
+| 把这个项目部署上线 | `lagecli deploy --wait` |
+| 看看部署状态 | `lagecli status` |
+| 看看最近的日志 | `lagecli logs --tail 200` |
+| 看看运行参数，改完让它生效 | `lagecli config get` / `lagecli config apply` |
+| 回滚到上一个版本 | `lagecli rollback --to <部署 ID>` |
+| 把数据恢复到上次部署之前 | `lagecli backups` / `lagecli restore` |
+| 让这个项目一直在线，不要休眠 | `lagecli tier always-on`（用套餐的常驻名额） |
+| 这个项目不用了，停用它 | `lagecli delete --confirm <项目 ID>` |
+| 打开后台 | `lagecli console` |
 
 ## 支持的项目
 
@@ -146,7 +146,7 @@ cp -r web-deploy/skills/code-agent-deploy ~/.claude/skills/
 
 ## 密钥和数据怎么处理
 
-- 部署密钥只保存在你自己的电脑上（`~/.appcli/credentials`）。你在浏览器里授权后，平台把它直接交给 `appcli`，不经过和 AI 的对话；技能也禁止 AI 读取、打印或索要它。授权页会显示授权码和发起请求的网络，别人发给你的授权链接请点“拒绝”。
+- 部署密钥只保存在你自己的电脑上（`~/.lagecli/credentials`）。你在浏览器里授权后，平台把它直接交给 `lagecli`，不经过和 AI 的对话；技能也禁止 AI 读取、打印或索要它。授权页会显示授权码和发起请求的网络，别人发给你的授权链接请点“拒绝”。
 - `.env` 文件不会被打包；运行参数只提交清单里声明的那几个，不提交整个文件。
 - 本地数据默认不上传。只有在项目第一次部署成功之前、并且你明确同意时，才会迁移本地数据库和上传文件。
 - 所有部署都经过平台：AI 不 SSH，不直连服务器，不操作远程 Docker。
@@ -155,11 +155,11 @@ cp -r web-deploy/skills/code-agent-deploy ~/.claude/skills/
 
 ### 怎么让 Claude Code 或 Codex 把我的项目部署上线？
 
-在 [skills.lageyun.com](https://skills.lageyun.com/) 用手机号注册，然后在项目目录里把“两步开始”里的那句话发给 AI，第一次部署时在浏览器里点一次授权。AI 会装上这个技能和 `appcli`，改造项目，部署，最后把访问地址交给你。
+在 [skills.lageyun.com](https://skills.lageyun.com/) 用手机号注册，然后在项目目录里把“两步开始”里的那句话发给 AI，第一次部署时在浏览器里点一次授权。AI 会装上这个技能和 `lagecli`，改造项目，部署，最后把访问地址交给你。
 
 ### 电脑上需要装 Docker 吗？
 
-不需要。`appcli` 只打包源码，镜像在平台的服务器上构建。电脑上只要有 Node.js 22 或更高版本。
+不需要。`lagecli` 只打包源码，镜像在平台的服务器上构建。电脑上只要有 Node.js 22 或更高版本。
 
 ### 需要自己有服务器、域名或证书吗？
 
@@ -179,7 +179,7 @@ cp -r web-deploy/skills/code-agent-deploy ~/.claude/skills/
 
 ### AI 会看到我的部署密钥和 `.env` 里的值吗？
 
-不会。部署密钥是你在浏览器里授权后由平台直接交给 `appcli` 的，不经过对话；技能也禁止 AI 读取、打印或索要它。`.env` 文件不进源码包；AI 只读其中变量的名字，线上的运行参数只提交部署清单里声明的那几个。
+不会。部署密钥是你在浏览器里授权后由平台直接交给 `lagecli` 的，不经过对话；技能也禁止 AI 读取、打印或索要它。`.env` 文件不进源码包；AI 只读其中变量的名字，线上的运行参数只提交部署清单里声明的那几个。
 
 ### 是免费的吗？
 
@@ -189,13 +189,17 @@ cp -r web-deploy/skills/code-agent-deploy ~/.claude/skills/
 
 可以，平台就是面向国内网络做的：构建时 npm 包和二进制依赖都走国内镜像源，技能里也写明了遇到只能从境外下载的依赖（例如 Google 字体）时该怎么改。
 
-### 这个技能、`appcli` 和拉格Skills 平台是什么关系？
+### 这个技能、`lagecli` 和拉格Skills 平台是什么关系？
 
-技能是给 AI 看的说明书（这个仓库）；`appcli` 是 AI 调用的命令行，负责打包、上传和查询；平台负责构建镜像、运行项目和分配访问地址。三者一起用，缺一不可。
+技能是给 AI 看的说明书（这个仓库）；`lagecli` 是 AI 调用的命令行，负责打包、上传和查询；平台负责构建镜像、运行项目和分配访问地址。三者一起用，缺一不可。
 
 ### 怎么更新技能？
 
-不用管。平台发布新的 `appcli` 或技能后，AI 在下一次部署前会发现并先更新，技能装在哪个工具、哪个目录，就更新在哪里（每份技能都带着标明版本的 `release.json`）。
+不用管。平台发布新的 `lagecli` 或技能后，AI 在下一次部署前会发现并先更新，技能装在哪个工具、哪个目录，就更新在哪里（每份技能都带着标明版本的 `release.json`）。
+
+### 我的电脑上装的是 `appcli`，要做什么吗？
+
+不用。`lagecli` 就是原来的 `appcli`：0.2.0 起改了名字，免得和电脑上别的同名工具撞上。技能更新后，AI 会自己装上 `lagecli`，接着用原来的授权和已经部署的项目，不用重新授权；原来的 `appcli` 留着不影响。
 
 ## 反馈
 
