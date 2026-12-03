@@ -6,7 +6,7 @@
 
 这个仓库是一个 **Agent Skill（AI 技能）**，技能名 `code-agent-deploy`。装上它之后，在 Claude Code、Codex、WorkBuddy 这样的 AI 编程工具里说一句“把这个项目部署上线”，AI 就按技能里的流程把项目改造成可以部署的样子，调用命令行 `lagecli` 把源码交给 [拉格Skills](https://skills.lageyun.com/) 平台构建和运行，完成后给你一个 HTTPS 访问地址。电脑上不用装 Docker，不用登录服务器，不用自己写部署脚本。
 
-[平台首页](https://skills.lageyun.com/) · [价格与套餐](https://skills.lageyun.com/pricing) · [按技术栈的教程](https://skills.lageyun.com/tutorials) · [完整说明](https://skills.lageyun.com/guide) · [技能本体 SKILL.md](skills/code-agent-deploy/SKILL.md) · [反馈](https://github.com/lageyun/web-deploy/issues)
+[平台首页](https://skills.lageyun.com/) · [为什么选它](https://skills.lageyun.com/why) · [价格与套餐](https://skills.lageyun.com/pricing) · [按技术栈的教程](https://skills.lageyun.com/tutorials) · [完整说明](https://skills.lageyun.com/guide) · [技能本体 SKILL.md](skills/code-agent-deploy/SKILL.md) · [反馈](https://github.com/lageyun/web-deploy/issues)
 
 ## 一览
 
