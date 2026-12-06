@@ -197,10 +197,6 @@ The skill is the instructions the agent reads (this repository). `lagecli` is th
 
 You do not have to. When the platform publishes a new `lagecli` or a new release of the skill, the agent notices before the next deployment and updates first, in whichever agent and directory the skill is installed (every copy carries a `release.json` that says which release it is).
 
-### I have `appcli` installed. Do I need to do anything?
-
-No. `lagecli` is what `appcli` was: it was renamed in 0.2.0, so that it cannot be mistaken for another tool of the same name on your computer. Once the skill has updated, the agent installs `lagecli` by itself and carries on with the sign-in and the projects you already have, without asking you to approve the computer again; the `appcli` that is installed can stay.
-
 ## Feedback
 
 Questions and suggestions are welcome as [issues](https://github.com/lageyun/web-deploy/issues) in this repository.

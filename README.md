@@ -197,10 +197,6 @@ cp -r web-deploy/skills/code-agent-deploy ~/.claude/skills/
 
 不用管。平台发布新的 `lagecli` 或技能后，AI 在下一次部署前会发现并先更新，技能装在哪个工具、哪个目录，就更新在哪里（每份技能都带着标明版本的 `release.json`）。
 
-### 我的电脑上装的是 `appcli`，要做什么吗？
-
-不用。`lagecli` 就是原来的 `appcli`：0.2.0 起改了名字，免得和电脑上别的同名工具撞上。技能更新后，AI 会自己装上 `lagecli`，接着用原来的授权和已经部署的项目，不用重新授权；原来的 `appcli` 留着不影响。
-
 ## 反馈
 
 使用中的问题和建议请在这个仓库提 [Issue](https://github.com/lageyun/web-deploy/issues)。
