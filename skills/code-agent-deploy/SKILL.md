@@ -67,10 +67,8 @@ npm install -g https://console.lageyun.com/downloads/lagecli
 
 - It needs Node.js 22 or later (`node --version`). When Node.js is missing or older, ask the user to install it, and stop.
 - The user named another platform: install from that one instead (`npm install -g <platform address>/downloads/lagecli`).
-- The install failed: try once from the npm registry, where the same package is published as `npm install -g @lagecloud/lagecli`. When that fails too, show the user both errors, and stop (unless the computer has appcli: the last point below).
+- The install failed: try once from the npm registry, where the same package is published as `npm install -g @lagecloud/lagecli`. When that fails too, show the user both errors, and stop.
 - Install lagecli from nowhere else and under no other name: a package named plain `lagecli`, or anything like it, is not this tool.
-- lagecli was called appcli before version 0.2.0. On a computer that has appcli, install lagecli all the same and run only lagecli: it takes over the sign-in appcli had and what appcli recorded in a project, so the user approves nothing again. Leave appcli installed and its files (`~/.appcli`, a project's `.appcli/`) as they are: another tool on this computer may still run it.
-- Both installs failed on a computer that has appcli (`appcli version --json` answers with `"command": "version"` and its version under `"appcli"`): do not stop. Tell the user in one sentence that the newer deploy tool could not be installed, with the reason, and that the one already installed is used this time. For the rest of the conversation run every command of this skill with `appcli` in place of `lagecli`: the commands, options and outputs are the same, and its version is under `updates.appcli`.
 
 **Something is out of date** (`updates` in `lagecli version --json`). Update first, then go on. Update each thing at most once in a conversation.
 
@@ -144,7 +142,7 @@ Produce the changes in the table below, **show the whole diff once, and ask the 
 | Dockerfile | Multi-stage. The runtime stage has `USER 10001` and copies only what is needed to run. For every variable in buildEnv the build stage has `ARG X` and `ENV X=$X`. With a migration tool, the start command runs the migration first (for example `prisma migrate deploy`) |
 | Base image | Prefer the platform's own `node-base` (written as the name alone). Another public image may be used, with an explicit version; anything needed may be installed or upgraded on top of either (see base images) |
 | .dockerignore | Excludes .env*, .lagecli, node_modules, .next, .git, local databases (with their -wal / -shm files), upload directories and backups |
-| .gitignore | Add `.lagecli/` (a project made ready before the rename has `.appcli/` there, and in .dockerignore: that is enough, leave both files as they are) |
+| .gitignore | Add `.lagecli/` |
 | .npmrc | Points at Alibaba's npmmirror, with binary mirrors for the dependencies that need them (see "npm registry" in base images). The Dockerfile copies it before `npm ci` |
 | deploy.manifest.json | As in section 2 of the lagecli reference; applicationId left empty; checked with `lagecli validate --json` |
 | Health check endpoint | `/api/health` by default, answering 200 with a small JSON body. It may do a read-only database check. It writes nothing and has no business logic. **It must be exempt from middleware such as login guards and i18n redirects** (in Next.js, exclude the path in the middleware's matcher) |
@@ -181,7 +179,7 @@ Check before deploying and fix what is found (directly when it is within the che
 - Does the build context contain .env files, private keys, local databases or uploaded files?
 - Does the Dockerfile COPY credentials or .env, or pass a secret in through `ARG`?
 - Is a secret declared as `NEXT_PUBLIC_*` or placed in buildEnv?
-- Is `.lagecli/` (or, from before the rename, `.appcli/`) in both .gitignore and .dockerignore?
+- Is `.lagecli/` in both .gitignore and .dockerignore?
 - Does the manifest pass `lagecli validate --json`? With a key configured the platform checks it as well (`checkedByPlatform`); `ignored` lists fields the platform does not use: leave them out.
 
 ### 4. Runtime parameters
