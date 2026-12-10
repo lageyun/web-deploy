@@ -219,10 +219,12 @@ When the project has a database (`database.type` in the manifest is sqlite, mysq
 ### 5. Deploy
 
 ~~~bash
-lagecli deploy --wait --wait-timeout 540 --json                 # the default
-lagecli deploy --import-data --wait --wait-timeout 540 --json   # when the user agreed to migrate local data
-lagecli deploy --no-backup --wait --wait-timeout 540 --json     # when the user asked for no pre-deployment backup this once (--backup is the opposite)
+lagecli deploy --wait --wait-timeout 540 --json --note "<what changed>"                 # the default
+lagecli deploy --import-data --wait --wait-timeout 540 --json --note "<what changed>"   # when the user agreed to migrate local data
+lagecli deploy --no-backup --wait --wait-timeout 540 --json --note "<what changed>"     # when the user asked for no pre-deployment backup this once (--backup is the opposite)
 ~~~
+
+`--note` says in one line what this version changes, as a visitor of the site would notice it: at most 50 characters, in the language the user speaks with you (for example "订单页加导出按钮"; for the first deployment, what the site is). No passwords, keys, personal data or addresses. It is shown with the deployment in the console. When lagecli answers `BAD_USAGE` about `--note` (an older lagecli), run the same command without it.
 
 lagecli does it all: creates the project (the first time) → fills in parameters → packs the source → uploads it in parts → creates the task → waits for the platform to build the image and the server to run it. After the first deployment check that applicationId has been written into the manifest.
 

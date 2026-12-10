@@ -172,7 +172,7 @@ lagecli version                                   lagecli's and the platform's v
 lagecli auth login [--no-wait] [--no-browser] [--wait-timeout <s>] [--platform <url>]
 lagecli auth set-key [--platform <url>] | status | clear
 lagecli validate                                  checks the manifest (section 2.1); with a key, the platform checks it too (checkedByPlatform, ignored; platformCheckSkipped says why it could not)
-lagecli deploy [--import-data] [--backup | --no-backup] [--wait] [--wait-timeout <seconds>]
+lagecli deploy [--import-data] [--backup | --no-backup] [--wait] [--wait-timeout <seconds>] [--note <what changed>]
 lagecli deployment [<deploymentId>] [--wait] [--wait-timeout <seconds>]   asks about a deployment, or keeps waiting for it
 lagecli cancel [<deploymentId>]
 lagecli status
@@ -203,7 +203,7 @@ lagecli skill install [--project | --dir <dir>]   # --dir: into that very direct
 - deploy writes the deploymentId to `.lagecli/state.json` as soon as the task is created, and prints a line `deploymentId=dep_...` on standard error.
 - deploy wakes a sleeping project and waits for it to come up before going on. When waking fails, it returns the result of that wake task (`stage: "wake"`).
 - `notices`, in the output of any command that returns a task: what the platform said when it took the task: the release runs at the plan's memory / CPU ceiling (with what was asked and what it got), or this lagecli is behind the one the platform hands out (with the command that updates it; run it before the next command). Tell the user.
-- `lagecli deployments` gives each deployment `current` and `canRollback` (its image is still kept; the plan decides how many versions are).
+- `lagecli deployments` gives each deployment `current` and `canRollback` (its image is still kept; the plan decides how many versions are), and `note` when the deployment was given one (`deploy --note`, at most 50 characters kept): it tells the versions apart when the user asks which one to go back to.
 - Besides the fields below, the output of deploy has: `config` (`submitted`: read from their source file and sent; `generated`: declared as generate, the platform creates a value where it has none; `manual`: for the user to type; `missingInSource`: declared with a source file that does not contain them), `source` (number of files, bytes, and the top-level paths that were left out), `backupBeforeDeploy`, and when they apply `buildEnvMissing` and `dataImport`.
 - `logs --since` takes a point in time (for example `2026-11-17T12:00:00+08:00`). Each line has `timestamp`, `stream` and `message`.
 - The output of `lagecli plan --json`:
