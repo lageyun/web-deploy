@@ -59,7 +59,7 @@ An Agent Skill is a set of instructions for an AI coding agent: a directory with
 | [`references/troubleshooting.md`](skills/code-agent-deploy/references/troubleshooting.md) | What to do when a deployment fails: where the evidence is, usual symptoms and causes, errors about the plan |
 | [`references/operations.md`](skills/code-agent-deploy/references/operations.md) | After going live: status, logs, runtime parameters, sleep, public access, restoring data, deleting, rolling back |
 | [`references/base-images.md`](skills/code-agent-deploy/references/base-images.md) | Conventions for base images and dependency downloads |
-| [`references/stacks.md`](skills/code-agent-deploy/references/stacks.md) | How static sites, Java, Python, Go, Rust and the database services are set up |
+| [`references/stacks.md`](skills/code-agent-deploy/references/stacks.md) | How static sites, Java, Python, Go, Rust, the database services and static file cache headers are set up |
 | [`references/personal-configuration.md`](skills/code-agent-deploy/references/personal-configuration.md) | The rules for runtime parameters |
 | [`references/example-nextjs-sqlite/`](skills/code-agent-deploy/references/example-nextjs-sqlite/) | A Next.js + SQLite example project that has passed acceptance |
 

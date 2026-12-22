@@ -59,7 +59,7 @@ Agent Skill 是给 AI 编程工具看的说明书：一个目录，里面有一�
 | [`references/troubleshooting.md`](skills/code-agent-deploy/references/troubleshooting.md) | 部署失败时怎么排查：证据在哪、常见现象和原因、套餐限制类的错误 |
 | [`references/operations.md`](skills/code-agent-deploy/references/operations.md) | 上线之后的操作：状态、日志、运行参数、休眠、公开访问、恢复数据、删除、回滚 |
 | [`references/base-images.md`](skills/code-agent-deploy/references/base-images.md) | 基础镜像和依赖下载的约定 |
-| [`references/stacks.md`](skills/code-agent-deploy/references/stacks.md) | 静态网站、Java、Python、Go、Rust 和数据库服务的写法 |
+| [`references/stacks.md`](skills/code-agent-deploy/references/stacks.md) | 静态网站、Java、Python、Go、Rust、数据库服务和静态资源缓存头的写法 |
 | [`references/personal-configuration.md`](skills/code-agent-deploy/references/personal-configuration.md) | 运行参数的处理规则 |
 | [`references/example-nextjs-sqlite/`](skills/code-agent-deploy/references/example-nextjs-sqlite/) | 通过验收的 Next.js + SQLite 示例项目 |
 
