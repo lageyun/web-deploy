@@ -1,5 +1,7 @@
 # LageSkills (拉格Skills): an Agent Skill that lets Claude Code, Codex and other AI coding agents deploy your project
 
+[![Security: A — Skills Directory](https://www.skillsdirectory.com/api/skills/lageyun-code-agent-deploy/badge)](https://www.skillsdirectory.com/skills/lageyun-code-agent-deploy)
+
 [简体中文](README.md) | English
 
 **Tell your AI one sentence and your local project goes live.**

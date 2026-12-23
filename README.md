@@ -1,5 +1,7 @@
 # 拉格Skills（LageSkills）部署技能：让 Claude Code、Codex 等 AI 编程工具把本地项目部署上线
 
+[![Security: A — Skills Directory](https://www.skillsdirectory.com/api/skills/lageyun-code-agent-deploy/badge)](https://www.skillsdirectory.com/skills/lageyun-code-agent-deploy)
+
 简体中文 | [English](README.en.md)
 
 **跟你的 AI 说一句话，把本地项目部署上线。**
